@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated token arrays / downloaded corpora should not be committed.
+data/
+.smoke_data/
