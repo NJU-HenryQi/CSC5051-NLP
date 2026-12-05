@@ -38,7 +38,7 @@ PRETOKEN_PATTERN = (
     r"'s|'t|'re|'ve|'m|'ll|'d"
     r"| ?[^\W\d_]+"
     r"| ?\d+"
-    r"| ?[^\s\w]+"
+    r"| ?(?:[^\s\w]|_)+"
     r"|\s+(?!\S)"
     r"|\s+"
 )
