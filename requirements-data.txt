@@ -1,0 +1,5 @@
+# prepare_data.py only needs NumPy.
+numpy>=1.24
+
+# get_batch() and the test-suite use PyTorch (CPU is sufficient).
+torch>=2.0
