@@ -1,43 +1,45 @@
-import os
 import argparse
-from prepare_data import prepare
+import json
+import sys
+import unittest
+from pathlib import Path
+
 from train import train
-from model import Model
-from optim import Optimizer
-import torch
-import numpy as np
 
-def main(mode, steps, seed, batch_size, seq_len, device, eval_interval, eval_batches):
-    if not os.path.isfile('data/tinystories/train.npy'):
-        meta = prepare(
-            train_text="TinyStoriesV2-GPT4-train.txt",
-            val_text="TinyStoriesV2-GPT4-valid.txt",
-            out_dir="data/tinystories",
-            vocab_size=4096
-        )
-    torch.manual_seed(seed)
-    rng = np.random.default_rng(seed)
 
-    model = Model().to(device)
-    optimizer = Optimizer()
+def config(path=None, **overrides):
+    defaults = json.loads(Path("configs/base.json").read_text())
+    if path:
+        defaults.update(json.loads(Path(path).read_text()))
+    return argparse.Namespace(**(defaults | overrides))
 
-    if mode == "train":
-        train(model, optimizer, steps, batch_size, seq_len, device, eval_interval, eval_batches, rng)
 
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["train", "test"], default="train")
+    parser.add_argument("--config")
+    parser.add_argument("--out", default="runs/train")
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--weights")
+    defaults = vars(config())
+    for key, value in defaults.items():
+        if isinstance(value, bool):
+            parser.add_argument("--" + key, action=argparse.BooleanOptionalAction)
+        elif isinstance(value, list):
+            parser.add_argument("--" + key, type=float, nargs=2)
+        else:
+            parser.add_argument("--" + key, type=type(value))
+
+    args = parser.parse_args()
+    if args.mode == "test":
+        tests = unittest.defaultTestLoader.discover("tests")
+        result = unittest.TextTestRunner(verbosity=2).run(tests)
+        sys.exit(not result.wasSuccessful())
+
+    overrides = {k: v for k, v in vars(args).items() if k in defaults and v is not None}
+    train(config(args.config, **overrides), args.out, args.checkpoint, args.resume, args.weights)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("--mode", type=str, choices=['train', 'test'], default='train')
-    parser.add_argument("--steps", type=int, default=1000)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--batch_size", type=int, default=32)
-    parser.add_argument("--seq_len", type=int, default=256)
-    parser.add_argument("--device", type=str, choices=['cuda', 'cpu'], default='cuda')
-    parser.add_argument("--eval_interval", type=int, default=100)
-    parser.add_argument("--eval_batches", type=int, default=20)
-    
-    args = parser.parse_args()
-
-    main(args.mode, args.steps, args.seed, args.batch_size, args.seq_len, args.device, args.eval_interval, args.eval_batches)
+    main()

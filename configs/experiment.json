@@ -1,0 +1,47 @@
+{
+  "dispatch": {
+    "model": "confirm120", "micros": [8, 16, 4, 32], "seeds": [42, 137, 314, 907],
+    "steps": 256, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "modes": ["eager", "graph"]
+  },
+  "small": {
+    "model": "confirm120", "micros": [1, 2], "seeds": [42, 137],
+    "steps": 256, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "modes": ["eager", "graph"]
+  },
+  "wide": {
+    "model": "confirm487", "layers": 12, "micros": [16, 4, 8, 32], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "modes": ["eager", "graph"]
+  },
+  "deep": {
+    "model": "confirm120", "layers": 34, "micros": [16, 4, 8, 32], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "modes": ["eager", "graph"]
+  },
+  "big": {
+    "model": "confirm487", "micros": [16, 4, 8], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "modes": ["eager", "graph"]
+  },
+  "holdout": {
+    "model": "confirm120", "micros": [8, 16], "seeds": [609, 2026],
+    "steps": 4096, "warmup": 128, "timing_warmup": 32, "eval_interval": 128,
+    "modes": ["eager", "graph"]
+  },
+  "wide96": {
+    "model": "confirm487", "layers": 12, "micros": [12, 8, 24, 16], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "batch_size": 96, "eval_sequences": 256, "modes": ["eager", "graph"]
+  },
+  "deep96": {
+    "model": "confirm120", "layers": 34, "micros": [12, 8, 24, 16], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "batch_size": 96, "eval_sequences": 256, "modes": ["eager", "graph"]
+  },
+  "fine": {
+    "model": "confirm120", "micros": [12, 6, 16, 8, 24, 4, 32], "seeds": [42, 137],
+    "steps": 128, "warmup": 16, "timing_warmup": 16, "eval_interval": 64,
+    "batch_size": 96, "eval_sequences": 256, "modes": ["eager", "graph"]
+  }
+}

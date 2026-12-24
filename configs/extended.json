@@ -1,0 +1,4 @@
+{
+    "batch_size": 64, "eval_batches": 4, "steps": 16,
+    "eval_interval": 8, "warmup": 4, "save_interval": 0
+}

@@ -1,0 +1,16 @@
+{
+  "tokens": 2097152,
+  "measured_steps": 240,
+  "train_s": 45.36239453405142,
+  "measured_s": 42.46402113698423,
+  "tokens_s": 46299.901595697775,
+  "peak_gib": 2.282090663909912,
+  "reserved_gib": 3.92578125,
+  "wall_s": 52.27988718263805,
+  "val_loss": 2.901451826095581,
+  "prepare_s": 1.1632214803248644,
+  "capture_s": 0.8895630389451981,
+  "setup_peak_gib": 2.264857769012451,
+  "setup_reserved_gib": 2.69921875,
+  "weights_sha256": "13609e0963f859880e5aa6a7ad614b2ff49f330d21a2fb15327e559bb02c42e8"
+}

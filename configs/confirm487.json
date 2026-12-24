@@ -1,0 +1,6 @@
+{
+    "layers": 24, "hidden": 1280, "heads": 20, "d_ffn": 3456,
+    "max_lr": 0.0002, "min_lr": 0.00002,
+    "steps": 256, "warmup": 16, "eval_interval": 16,
+    "save_interval": 128, "timing_warmup": 16
+}

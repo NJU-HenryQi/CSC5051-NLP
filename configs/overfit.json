@@ -1,0 +1,6 @@
+{
+    "layers": 2, "hidden": 128, "heads": 4, "d_ffn": 352,
+    "batch_size": 4, "micro_batch_size": 2, "seq_len": 64,
+    "steps": 120, "warmup": 5, "eval_interval": 10, "eval_micro": 2,
+    "max_lr": 0.003, "min_lr": 0.0003, "save_interval": 0, "overfit": true
+}

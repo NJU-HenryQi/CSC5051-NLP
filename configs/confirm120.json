@@ -1,0 +1,4 @@
+{
+    "steps": 4096, "warmup": 128, "eval_interval": 128,
+    "save_interval": 512, "timing_warmup": 32
+}

@@ -1,6 +1,8 @@
 import torch
 import torch.nn as nn
 import math
+from torch.utils.checkpoint import checkpoint
+
 
 class RMSNorm(nn.Module):
     def __init__(self, d, eps):
@@ -9,7 +11,8 @@ class RMSNorm(nn.Module):
         self.eps = eps
 
     def forward(self, x):
-        return  x / torch.sqrt((x ** 2).mean(dim=-1, keepdim=True) + self.eps) * self.beta
+        return x / torch.sqrt((x ** 2).mean(dim=-1, keepdim=True) + self.eps) * self.beta
+
 
 class MHA(nn.Module):
     def __init__(self, hidden, heads, device, rope_base):
@@ -20,6 +23,7 @@ class MHA(nn.Module):
         self.wv = nn.Linear(hidden, hidden, device=device, dtype=torch.float)
         self.wo = nn.Linear(hidden, hidden, device=device, dtype=torch.float)
         self.rope_base = rope_base
+        self.attention_tile = None
 
     def RoPE(self, x):
         T, d = x.shape[-2:]
@@ -34,15 +38,28 @@ class MHA(nn.Module):
 
     def forward(self, x):
         B, T, d = x.shape
-        Q = self.RoPE(self.wq(x).reshape(B, T, self.h, -1).transpose(1, 2))
-        K = self.RoPE(self.wk(x).reshape(B, T, self.h, -1).transpose(1, 2))
-        V = self.wv(x).reshape(B, T, self.h, -1).transpose(1, 2)
+
+        def project(layer):
+            return layer(x).reshape(B, T, self.h, -1).transpose(1, 2)
+
+        Q = self.RoPE(project(self.wq))
+        K = self.RoPE(project(self.wk))
+        V = project(self.wv)
         mask = torch.tril(torch.ones(T, T, device=x.device, dtype=bool))
-        scores = (Q @ K.transpose(-1, -2) / math.sqrt(d / self.h)).masked_fill(~mask, float("-inf"))
+        tile = self.attention_tile
+        if tile and B > tile:
+            tiles = zip(Q.split(tile), K.split(tile), V.split(tile))
+            A = torch.cat([self.attend(q, k, v, mask) for q, k, v in tiles], dim=0)
+        else:
+            A = self.attend(Q, K, V, mask)
+        return self.wo(A.transpose(1, 2).reshape(B, T, d))
+
+    def attend(self, Q, K, V, mask):
+        scores = (Q @ K.transpose(-1, -2) / math.sqrt(Q.shape[-1])).masked_fill(~mask, float("-inf"))
         P = scores.softmax(dim=-1)
-        O = self.wo((P @ V).transpose(1, 2).reshape(B, T, d))
-        return O
-        
+        return P @ V
+
+
 class FFN(nn.Module):
     def __init__(self, in_features, out_features, d_ffn):
         super().__init__()
@@ -56,6 +73,7 @@ class FFN(nn.Module):
     def forward(self, x):
         return self.w_down(self.SiLU(self.w_gate(x)) * self.w_up(x))
 
+
 class TransformerBlock(nn.Module):
     def __init__(self, hidden, heads, device, rope_base, eps, d_ffn):
         super().__init__()
@@ -63,15 +81,16 @@ class TransformerBlock(nn.Module):
         self.ffn = FFN(hidden, hidden, d_ffn)
         self.rms_norm_1 = RMSNorm(hidden, eps)
         self.rms_norm_2 = RMSNorm(hidden, eps)
-    
+
     def forward(self, x):
         a = x + self.mha(self.rms_norm_1(x))
-        y = a + self.ffn(self.rms_norm_2(a))
-        return y
+        return a + self.ffn(self.rms_norm_2(a))
+
 
 class Model(nn.Module):
     def __init__(self, layers, hidden, heads, device, rope_base, eps, d_ffn, vocab_size):
         super().__init__()
+        self.checkpoint_blocks = False
         self.layers = layers
         self.embedding = nn.Embedding(vocab_size, hidden)
         self.transformer_blocks = nn.ModuleList([
@@ -84,5 +103,8 @@ class Model(nn.Module):
     def forward(self, x):
         x = self.embedding(x)
         for transformer_block in self.transformer_blocks:
-            x = transformer_block(x)
+            if self.checkpoint_blocks and self.training:
+                x = checkpoint(transformer_block, x, use_reentrant=False)
+            else:
+                x = transformer_block(x)
         return self.lm_head(self.rms_norm(x))

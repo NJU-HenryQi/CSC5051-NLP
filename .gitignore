@@ -1,7 +1,13 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-
-# Generated token arrays / downloaded corpora should not be committed.
 data/
+*.pt
+*.tmp
+*.trace.json*
+runs/
+TinyStories*.txt
+*.npy
+.venv/
+.DS_Store
 .smoke_data/
