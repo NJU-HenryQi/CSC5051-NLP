@@ -2,7 +2,9 @@
 
 CSC5051 · Team 198 · Project B2 · Jinghang Qi and Ziqi Ma
 
-Train a decoder on TinyStories and compare eager PyTorch with CUDA Graph replay at a fixed batch size. To inspect existing runs without installing PyTorch, jump to [Analyze saved runs](#analyze-saved-runs).
+How does micro-batch size affect training speed when each optimizer update covers 32 sequences? We trained a 120M-parameter decoder on TinyStories using a single RTX 4090. At 8 sequences per pass, CUDA Graph replay increased throughput from 26,177 to 57,321 tokens/s **(2.19×)** compared with eager PyTorch.
+
+To inspect existing runs without installing PyTorch, jump to [Analyze saved runs](#analyze-saved-runs).
 
 ## Set up
 
